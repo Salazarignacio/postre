@@ -1,23 +1,17 @@
 from typing import List, Optional
-from .schemas import CategoriaCreate, CategoriaRead
+from app.schema.categoria import CategoriaCreate, CategoriaRead
 
-# Simulamos algunos registros iniciales
-db_categorias: List[CategoriaRead] = [
-    CategoriaRead(id=1, codigo="MUE-01", descripcion="Muebles de Oficina", activo=True),
-    CategoriaRead(id=2, codigo="ELE-02", descripcion="Electrónica", activo=True),
-]
 id_counter = 3
 
 
-def crear(data: CategoriaCreate) -> CategoriaRead:
-    global id_counter
-    nueva = CategoriaRead(id=id_counter, **data.model_dump())
-    db_categorias.append(nueva)
-    id_counter += 1
-    return nueva
+def probar() -> str:
+    return "Hola, esto es una prueba de la función probar() en services.py"
 
+def crear(data: CategoriaCreate) -> str:
+    
+    return "Creando categoria"
 
-def obtener_todas(skip: int = 0, limit: int = 10) -> List[CategoriaRead]:
+""" def obtener_todas(skip: int = 0, limit: int = 10) -> List[CategoriaRead]:
     return db_categorias[skip : skip + limit]
 
 
@@ -46,3 +40,4 @@ def desactivar(id: int) -> Optional[CategoriaRead]:
             db_categorias[index] = actualizada
             return actualizada
     return None
+ """
