@@ -14,9 +14,9 @@ def create_app() -> FastAPI:
         lifespan=lifespan
     )
     
-    app.include_router(producto_router)
+    """ app.include_router(producto_router) """
     app.include_router(categoria_router)
-    app.include_router(proveedor_router)
+    """ app.include_router(proveedor_router) """
     
     return app
 
