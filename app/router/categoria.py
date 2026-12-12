@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException, Path, Query, status
+from fastapi import APIRouter, HTTPException, Path, Query, status, Depends
 from typing import List
-from app.service import categoria 
+from app.service import categoria as service
 from app.schema import categoria as schema
+from app.core.database import get_session
 from sqlmodel import Session
 
 router = APIRouter(prefix="/categorias", tags=["Categorías"])
@@ -11,13 +12,13 @@ router = APIRouter(prefix="/categorias", tags=["Categorías"])
     "/probar", status_code=status.HTTP_200_OK
 )
 def probar():
-    return categoria.probar()
+    return service.probar()
 
 @router.post(
-    "/", response_model=str, status_code=status.HTTP_201_CREATED
+    "/", response_model=schema.CategoriaRead, status_code=status.HTTP_201_CREATED
 )
-def alta_categoria(categoria: schema.CategoriaCreate):
-    return categoria.crear(categoria)
+def alta_categoria(categoria: schema.CategoriaCreate, session: Session = Depends(get_session)):
+    return service.crear(categoria, session)
 
 
 """ @router.get(
