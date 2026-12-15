@@ -20,6 +20,17 @@ def probar():
 def alta_categoria(categoria: schema.CategoriaCreate, session: Session = Depends(get_session)):
     return service.crear(categoria, session)
 
+@router.get(
+    "/{id}", response_model=schema.CategoriaRead, status_code=status.HTTP_200_OK
+)
+def detalle_categoria(id: int = Path(..., gt=0), session: Session = Depends(get_session)):
+    try:
+        categoria = service.obtener_por_id(id, session=session)
+        return categoria
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(e)
+        )
 
 """ @router.get(
     "/", response_model=List[schema.CategoriaRead], status_code=status.HTTP_200_OK

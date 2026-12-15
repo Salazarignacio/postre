@@ -18,7 +18,15 @@ def crear(data: CategoriaCreate, session: Session) -> CategoriaRead:
     session.refresh(db_categoria)
 
     return CategoriaRead(**db_categoria.model_dump())
-    
+
+
+def obtener_por_id(id: int, session: Session) -> Optional[CategoriaRead]:
+    categoria = session.get(Categoria, id)
+    if not categoria:
+        raise ValueError("Categoría no encontrada")
+    encontrada =  CategoriaRead(**categoria.model_dump())
+    return encontrada
+
 
 """ def obtener_todas(skip: int = 0, limit: int = 10) -> List[CategoriaRead]:
     return db_categorias[skip : skip + limit]
