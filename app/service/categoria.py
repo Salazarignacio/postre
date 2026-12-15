@@ -2,7 +2,7 @@ from typing import List, Optional
 
 from app.core.database import get_session
 from app.model.categoria import Categoria
-from sqlmodel import Session
+from sqlmodel import Session, select
 from app.schema.categoria import CategoriaCreate, CategoriaRead
 
 id_counter = 3
@@ -27,12 +27,14 @@ def obtener_por_id(id: int, session: Session) -> Optional[CategoriaRead]:
     encontrada =  CategoriaRead(**categoria.model_dump())
     return encontrada
 
+def obtener_todas(skip: int, limit: int, session: Session) -> List[CategoriaRead]:
+    categorias_list = session.exec(
+        select(Categoria).offset(skip).limit(limit)
+    ).all()
+    categorias_read_list = [CategoriaRead(**categoria.model_dump()) for categoria in categorias_list]
+    return categorias_read_list
 
-""" def obtener_todas(skip: int = 0, limit: int = 10) -> List[CategoriaRead]:
-    return db_categorias[skip : skip + limit]
-
-
-def obtener_por_id(id: int) -> Optional[CategoriaRead]:
+""" def obtener_por_id(id: int) -> Optional[CategoriaRead]:
     for c in db_categorias:
         if c.id == id:
             return c

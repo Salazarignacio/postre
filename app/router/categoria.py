@@ -32,6 +32,12 @@ def detalle_categoria(id: int = Path(..., gt=0), session: Session = Depends(get_
             status_code=status.HTTP_404_NOT_FOUND, detail=str(e)
         )
 
+@router.get(
+    "/", response_model=List[schema.CategoriaRead], status_code=status.HTTP_200_OK
+)
+def listar_categorias(skip: int = Query(0, ge=0), limit: int = Query(10, le=50), session: Session = Depends(get_session)):
+    return service.obtener_todas(skip, limit, session)
+
 """ @router.get(
     "/", response_model=List[schema.CategoriaRead], status_code=status.HTTP_200_OK
 )

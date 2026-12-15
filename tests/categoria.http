@@ -1,0 +1,29 @@
+@baseurl=http://localhost:8000
+
+### crear una categoria
+POST {{baseurl}}/categorias
+Content-Type: application/json
+
+{
+  "codigo": "CAT-01",
+  "descripcion": "Esta es una categoria de prueba",
+  "activo": true
+}
+### crear otra categoria
+POST {{baseurl}}/categorias
+Content-Type: application/json
+
+{
+  "codigo": "CAT-02",
+  "descripcion": "Esta es otra categoria de prueba",
+  "activo": true
+}
+
+
+### obtener una categoria
+GET  {{baseurl}}/categorias/1
+
+### obtener todas las categorias
+GET  {{baseurl}}/categorias
+
+
