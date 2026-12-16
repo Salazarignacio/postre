@@ -26,4 +26,20 @@ GET  {{baseurl}}/categorias/1
 ### obtener todas las categorias
 GET  {{baseurl}}/categorias
 
+### obtener todas las categorias
+GET  {{baseurl}}/categorias/
+
+### modificar una categoria
+PUT {{baseurl}}/categorias/2
+Content-Type: application/json
+
+{
+  "codigo": "CAT-13",
+  "descripcion": "Esta es modificacion",
+  "activo": true
+}
+
+
+### Eliminar una categoria
+DELETE  {{baseurl}}/categorias/2
 

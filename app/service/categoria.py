@@ -34,29 +34,28 @@ def obtener_todas(skip: int, limit: int, session: Session) -> List[CategoriaRead
     categorias_read_list = [CategoriaRead(**categoria.model_dump()) for categoria in categorias_list]
     return categorias_read_list
 
-""" def obtener_por_id(id: int) -> Optional[CategoriaRead]:
-    for c in db_categorias:
-        if c.id == id:
-            return c
-    return None
+class CategoriaNoEncontrada(Exception):
+    pass
+
+def actualizar_total(id: int, data: CategoriaCreate, session: Session) -> Optional[CategoriaRead]:
+    categoria = session.get(Categoria, id)
+    if not categoria:
+        raise CategoriaNoEncontrada("Categoría no encontrada")
+    for key, value in data.model_dump().items():
+        setattr(categoria, key, value)
+    session.add(categoria)
+    session.commit()
+    session.refresh(categoria)
+    return CategoriaRead(**categoria.model_dump())
 
 
-def actualizar_total(id: int, data: CategoriaCreate) -> Optional[CategoriaRead]:
-    for index, c in enumerate(db_categorias):
-        if c.id == id:
-            actualizada = CategoriaRead(id=id, **data.model_dump())
-            db_categorias[index] = actualizada
-            return actualizada
-    return None
-
-
-def desactivar(id: int) -> Optional[CategoriaRead]:
-    for index, c in enumerate(db_categorias):
-        if c.id == id:
-            c_dict = c.model_dump()
-            c_dict["activo"] = False
-            actualizada = CategoriaRead(**c_dict)
-            db_categorias[index] = actualizada
-            return actualizada
-    return None
- """
+def desactivar(id: int, session: Session) -> Optional[CategoriaRead]:
+    categoria = session.get(Categoria, id)
+    if not categoria:
+        raise CategoriaNoEncontrada("Categoría no encontrada")
+    categoria.activo = False
+    session.add(categoria)
+    session.commit()
+    session.refresh(categoria)
+    return CategoriaRead(**categoria.model_dump())
+ 
