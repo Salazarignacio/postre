@@ -1,9 +1,14 @@
 from sqlmodel import create_engine, SQLModel, Session
+from dotenv import load_dotenv
 import os
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost:5433/fa"
-)
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError(
+        "Falta DATABASE_URL. Copiá .env.example como .env y completá tus datos."
+    )
 
 engine = create_engine(DATABASE_URL, echo=True)
 

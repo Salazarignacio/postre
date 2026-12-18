@@ -1,6 +1,6 @@
 from typing import List, Optional
 from ..schema.producto import ProductoCreate, ProductoRead
-from sqlmodel import Session
+from sqlmodel import Session, select
 from app.model.producto import Producto
 
 # Simulamos que la BD guarda objetos tipo ProductoRead (con ID asignado)
@@ -15,45 +15,50 @@ def crear(data: ProductoCreate, session: Session) -> ProductoRead:
     session.refresh(db_producto)
     return ProductoRead(**db_producto.model_dump())
 
-def obtener_todos(skip: int, limit: int) -> List[ProductoRead]:
-    return db_productos[skip : skip + limit]
-
-
-def obtener_por_id(id: int) -> Optional[ProductoRead]:
-    for p in db_productos:
-        if p.id == id:
-            return p
+def obtener_todos(skip: int, limit: int, session: Session) -> List[ProductoRead]:
+    productos_list = session.exec(select(Producto).where(Producto.activo == True).offset(skip).limit(limit)).all()
+    productos_read_list = [ProductoRead(**producto.model_dump()) for producto in productos_list]
+    return productos_read_list
+  
+def obtener_por_id(id: int, session: Session) -> Optional[ProductoRead]:
+    producto = session.get(Producto, id)
+    if producto is not None and producto.activo:
+        return ProductoRead(**producto.model_dump())
     return None
 
 
-def actualizar_total(id: int, data: ProductoCreate) -> Optional[ProductoRead]:
-    # Reemplazo total: Requiere todos los campos validables (ProductoCreate)
-    for index, p in enumerate(db_productos):
-        if p.id == id:
-            producto_actualizado = ProductoRead(id=id, **data.model_dump())
-            db_productos[index] = producto_actualizado
-            return producto_actualizado
-    return None
+def actualizar_total(id: int, data: ProductoCreate, session: Session) -> Optional[ProductoRead]:
+    producto = session.get(Producto, id)
+    if producto is None or not producto.activo:
+        return None
+
+    # Actualizamos todos los campos
+    for key, value in data.model_dump().items():
+        setattr(producto, key, value)
+
+    session.add(producto)
+    session.commit()
+    session.refresh(producto)
+    return ProductoRead(**producto.model_dump())
 
 
-def desactivar(id: int) -> Optional[ProductoRead]:
-    # Borrado lógico: Solo altera el estado 'activo'
-    for index, p in enumerate(db_productos):
-        if p.id == id:
-            p_dict = p.model_dump()
-            p_dict["activo"] = False
-            producto_actualizado = ProductoRead(**p_dict)
-            db_productos[index] = producto_actualizado
-            return producto_actualizado
-    return None
+def desactivar(id: int, session: Session) -> Optional[ProductoRead]:
+    producto = session.get(Producto, id)
+    if producto is None or not producto.activo:
+        return None
+
+    producto.activo = False
+    session.add(producto)
+    session.commit()
+    session.refresh(producto)
+    return ProductoRead(**producto.model_dump())
 
 
-def obtener_estado_stock(id: int) -> Optional[dict]:
-    producto = obtener_por_id(id)
+def obtener_estado_stock(id: int, session: Session) -> Optional[dict]:
+    producto = obtener_por_id(id, session)
     if not producto:
         return None
 
-    # La lógica de negocio vive aquí
     alerta_stock = producto.stock < producto.stock_minimo
 
     return {

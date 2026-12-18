@@ -12,3 +12,25 @@ Content-Type: application/json
   "stock_minimo": 5,
   "activo": true
 }
+
+### Listar productos
+GET {{baseurl}}/productos/?skip=0&limit=10
+
+### Buscar producto por ID
+GET {{baseurl}}/productos/2
+
+### Actualizar producto
+PUT {{baseurl}}/productos/3
+Content-Type: application/json
+
+{
+  "nombre": "Yerba Mate 1kg Premium",
+  "categoria": "MUE-01",
+  "precio": 180.0,
+  "stock": 15,
+  "stock_minimo": 5,
+  "activo": true
+}
+
+### Borrado lógico de producto
+DELETE {{baseurl}}/productos/2
