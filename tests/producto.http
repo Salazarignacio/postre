@@ -1,0 +1,13 @@
+@baseurl = "http://localhost:8000"
+
+### Crear un producto
+POST {{baseurl}}/productos
+Content-Type: application/json
+
+{
+  "nombre": "PROD-01",
+  "categoria": "MUE-01",
+  "precio": 10.5,
+  "stock_minimo": 1,
+  "activo": true,
+}

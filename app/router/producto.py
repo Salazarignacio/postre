@@ -1,24 +1,25 @@
-from fastapi import APIRouter, HTTPException, Path, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from typing import List
-from . import schemas, services
+from sqlmodel import Session
+
+from app.core.database import get_session
+from app.service import producto as services
+from app.schema import producto
+    
 
 router = APIRouter(prefix="/productos", tags=["Productos"])
 
 
-# ---------------------------------------------------------
-# ALTA DE PRODUCTO
-# Método: POST | Endpoint: /productos | Estado: 201 Created
-# ---------------------------------------------------------
 @router.post(
-    "/", response_model=schemas.ProductoRead, status_code=status.HTTP_201_CREATED
+    "/", response_model=producto.ProductoRead, status_code=status.HTTP_201_CREATED
 )
-def alta_producto(producto: schemas.ProductoCreate):
-    return services.crear(producto)
+def alta_producto(producto: producto.ProductoCreate, session: Session = Depends(get_session))-> producto.ProductoRead:
+    return services.crear(producto, session)
 
 
 # (Extra) LISTAR PRODUCTOS
 @router.get(
-    "/", response_model=List[schemas.ProductoRead], status_code=status.HTTP_200_OK
+    "/", response_model=List[producto.ProductoRead], status_code=status.HTTP_200_OK
 )
 def listar_productos(skip: int = Query(0, ge=0), limit: int = Query(10, le=50)):
     return services.obtener_todos(skip, limit)
@@ -29,7 +30,7 @@ def listar_productos(skip: int = Query(0, ge=0), limit: int = Query(10, le=50)):
 # Método: GET | Endpoint: /productos/{id} | Estado: 200 OK
 # ---------------------------------------------------------
 @router.get(
-    "/{id}", response_model=schemas.ProductoRead, status_code=status.HTTP_200_OK
+    "/{id}", response_model=producto.ProductoRead, status_code=status.HTTP_200_OK
 )
 def detalle_producto(id: int = Path(..., gt=0)):
     producto = services.obtener_por_id(id)
@@ -45,9 +46,9 @@ def detalle_producto(id: int = Path(..., gt=0)):
 # Método: PUT | Endpoint: /productos/{id} | Estado: 200 OK
 # ---------------------------------------------------------
 @router.put(
-    "/{id}", response_model=schemas.ProductoRead, status_code=status.HTTP_200_OK
+    "/{id}", response_model=producto.ProductoRead, status_code=status.HTTP_200_OK
 )
-def actualizar_producto(producto: schemas.ProductoCreate, id: int = Path(..., gt=0)):
+def actualizar_producto(producto: producto.ProductoCreate, id: int = Path(..., gt=0)):
     # Usamos ProductoCreate porque es un reemplazo total (exige todos los campos)
     actualizado = services.actualizar_total(id, producto)
     if not actualizado:
@@ -63,7 +64,7 @@ def actualizar_producto(producto: schemas.ProductoCreate, id: int = Path(..., gt
 # ---------------------------------------------------------
 @router.put(
     "/{id}/desactivar",
-    response_model=schemas.ProductoRead,
+    response_model=producto.ProductoRead,
     status_code=status.HTTP_200_OK,
 )
 def borrado_logico(id: int = Path(..., gt=0)):
@@ -81,10 +82,10 @@ def borrado_logico(id: int = Path(..., gt=0)):
 # ---------------------------------------------------------
 @router.get(
     "/{id}/stock",
-    response_model=schemas.ProductoStockResponse,
+    response_model=producto.ProductoStockResponse,
     status_code=status.HTTP_200_OK,
 )
-@router.get("/{id}/stock", response_model=schemas.ProductoStockResponse)
+@router.get("/{id}/stock", response_model=producto.ProductoStockResponse)
 def consultar_stock(id: int = Path(..., gt=0)):
     resultado = services.obtener_estado_stock(id)  # Llamada al servicio
     if not resultado:

@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.modules.producto.routers import router as producto_router
+from app.router.producto import producto as producto_router
 from app.router.categoria import router as categoria_router
 from app.modules.proveedor.routers import router as proveedor_router
 from app.core.database import create_db_and_tables

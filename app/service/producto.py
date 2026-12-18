@@ -1,18 +1,19 @@
 from typing import List, Optional
-from .schemas import ProductoCreate, ProductoRead
+from ..schema.producto import ProductoCreate, ProductoRead
+from sqlmodel import Session
+from app.model.producto import Producto
 
 # Simulamos que la BD guarda objetos tipo ProductoRead (con ID asignado)
 db_productos: List[ProductoRead] = []
 id_counter = 1
 
 
-def crear(data: ProductoCreate) -> ProductoRead:
-    global id_counter
-    nuevo = ProductoRead(id=id_counter, **data.model_dump())
-    db_productos.append(nuevo)
-    id_counter += 1
-    return nuevo
-
+def crear(data: ProductoCreate, session: Session) -> ProductoRead:
+    db_producto = Producto(**data.model_dump())
+    session.add(db_producto)
+    session.commit()
+    session.refresh(db_producto)
+    return ProductoRead(**db_producto.model_dump())
 
 def obtener_todos(skip: int, limit: int) -> List[ProductoRead]:
     return db_productos[skip : skip + limit]
