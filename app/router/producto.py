@@ -13,7 +13,7 @@ router = APIRouter(prefix="/productos", tags=["Productos"])
 @router.post(
     "/", response_model=producto.ProductoRead, status_code=status.HTTP_201_CREATED
 )
-def alta_producto(producto: producto.ProductoCreate, session: Session = Depends(get_session))-> producto.ProductoRead:
+def alta_producto(producto: producto.ProductoCreate, session: Session = Depends(get_session)):
     return services.crear(producto, session)
 
 

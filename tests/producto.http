@@ -1,13 +1,14 @@
-@baseurl = "http://localhost:8000"
+@baseurl = http://localhost:8000
 
 ### Crear un producto
-POST {{baseurl}}/productos
+POST {{baseurl}}/productos/
 Content-Type: application/json
 
 {
-  "nombre": "PROD-01",
+  "nombre": "Yerba Mate 1kg",
   "categoria": "MUE-01",
-  "precio": 10.5,
-  "stock_minimo": 1,
-  "activo": true,
+  "precio": 150.5,
+  "stock": 20,
+  "stock_minimo": 5,
+  "activo": true
 }
