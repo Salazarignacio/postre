@@ -1,26 +1,29 @@
-from .schemas import ProveedorRead, ProveedorUpdate, ProveedorCreate
+from sqlmodel import select
+
+from app.model.proveedor import Proveedor
+
+from ..schema.proveedor import ProveedorRead, ProveedorUpdate, ProveedorCreate
 from typing import Optional
+from sqlmodel import Session
 
 
 db_proveedores: list[ProveedorRead] = []
 id_counter = 1
 
-def crear(data: ProveedorCreate) -> ProveedorRead:
-    global id_counter
-    nuevo = ProveedorRead(id=id_counter, **data.model_dump())
-    db_proveedores.append(nuevo)
-    id_counter += 1
-    return nuevo
+def crear(data: ProveedorCreate, session: Session) -> ProveedorRead:
+    proveedor = Proveedor(**data.model_dump())
+    session.add(proveedor)
+    session.commit()
+    session.refresh(proveedor)
+    return ProveedorRead(**proveedor.model_dump())
 
-def existe_codigo(codigo: str, excluir_id: int | None = None) -> bool:
-    return any(p.codigo == codigo and p.id != excluir_id for p in db_proveedores)
-
-def obtener_todos(skip: int, limit: int, activo: bool | None) -> list[ProveedorRead]:
-    if activo is not None:
-        proveedores_elegidos = list(filter(lambda p: p.activo == activo, db_proveedores))
-    else:
-        proveedores_elegidos = db_proveedores
-    return proveedores_elegidos[skip: skip + limit]
+def obtener_todos(skip: int, limit: int, activo: bool | None, session: Session) -> list[ProveedorRead]:
+  
+   query = select(Proveedor)
+   if activo is not None:
+       query = query.where(Proveedor.activo == activo)
+   proveedores = session.exec(query.offset(skip).limit(limit)).all()
+   return [ProveedorRead(**p.model_dump()) for p in proveedores]
 
 def obtener_por_id(id: int) -> ProveedorRead | None:
     for p in db_proveedores:

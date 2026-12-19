@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from app.router.producto import router as producto_router
 from app.router.categoria import router as categoria_router
-from app.modules.proveedor.routers import router as proveedor_router
+from app.router.proveedor import router as proveedor_router
 from app.core.database import create_db_and_tables
 
 
@@ -16,7 +16,7 @@ def create_app() -> FastAPI:
     
     app.include_router(producto_router)
     app.include_router(categoria_router)
-    """ app.include_router(proveedor_router) """
+    app.include_router(proveedor_router) 
     create_db_and_tables()
     return app
 
