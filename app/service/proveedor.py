@@ -7,9 +7,6 @@ from typing import Optional
 from sqlmodel import Session
 
 
-db_proveedores: list[ProveedorRead] = []
-id_counter = 1
-
 def existe_codigo(codigo: str, excluir_id: Optional[int] = None, session: Session = None) -> bool:
     query = select(Proveedor).where(Proveedor.codigo == codigo)
     if excluir_id is not None:
@@ -25,7 +22,6 @@ def crear(data: ProveedorCreate, session: Session) -> ProveedorRead:
     return ProveedorRead(**proveedor.model_dump())
 
 def obtener_todos(skip: int, limit: int, activo: bool | None, session: Session) -> list[ProveedorRead]:
-  
    query = select(Proveedor)
    if activo is not None:
        query = query.where(Proveedor.activo == activo)

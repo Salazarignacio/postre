@@ -14,14 +14,25 @@ POST {{baseurl}}/categorias
 Content-Type: application/json
 
 {
-  "codigo": "CAT-02",
+  "codigo": "CAT-22",
   "descripcion": "Esta es otra categoria de prueba",
+  "activo": true
+}
+### cateoria sin descripcion
+POST {{baseurl}}/categorias
+Content-Type: application/json
+
+{
+  "codigo": "CAT-02",
   "activo": true
 }
 
 
 ### obtener una categoria
 GET  {{baseurl}}/categorias/1
+
+### obtener una categoria que no existe
+GET  {{baseurl}}/categorias/999
 
 ### obtener todas las categorias
 GET  {{baseurl}}/categorias

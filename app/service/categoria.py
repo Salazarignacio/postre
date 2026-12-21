@@ -1,17 +1,27 @@
 from typing import List, Optional
 
-from app.core.database import get_session
+from app.model import categoria
 from app.model.categoria import Categoria
 from sqlmodel import Session, select, col
 from app.schema.categoria import CategoriaCreate, CategoriaRead
 
-id_counter = 3
 
 
-def probar() -> str:
-    return "Hola, esto es una prueba de la función probar() en services.py"
+def obtener_por_codigo(codigo: str, excluir_id: Optional[int] = None, session: Session = None) -> Optional[CategoriaRead]:
+    query = select(Categoria).where(col(Categoria.codigo) == codigo)
+    if excluir_id is not None:
+        query = query.where(col(Categoria.id) != excluir_id)
+    categoria = session.exec(query).first()
+    if not categoria:
+        return None
+    encontrada = CategoriaRead(**categoria.model_dump())
+    return encontrada
 
 def crear(data: CategoriaCreate, session: Session) -> CategoriaRead:
+    if obtener_por_codigo(data.codigo, session=session):
+        raise CategoriaYaExiste(
+            detail=f"Código '{data.codigo}' ya existe"
+        )
     db_categoria = Categoria(**data.model_dump())
     session.add(db_categoria)
     session.commit()
@@ -24,7 +34,9 @@ def obtener_por_id(id: int, session: Session) -> Optional[CategoriaRead]:
     categoria = session.exec(select(Categoria)
     .where(col(Categoria.id) == id).where(col(Categoria.activo) == True)).first()
     if not categoria:
-        raise ValueError("Categoría no encontrada")
+        raise CategoriaNoEncontrada(
+            "Categoría no encontrada"
+        )
     encontrada =  CategoriaRead(**categoria.model_dump())
     return encontrada
 
@@ -41,12 +53,13 @@ def obtener_todas(skip: int, limit: int, session: Session) -> List[CategoriaRead
 
 class CategoriaNoEncontrada(Exception):
     pass
+class CategoriaYaExiste(Exception):
+    pass
 
 def actualizar_total(id: int, data: CategoriaCreate, session: Session) -> Optional[CategoriaRead]:
-    categoria = session.exec(select(Categoria)
-    .where(col(Categoria.id) == id).where(col(Categoria.activo) == True)).first()
-    if not categoria:
-        raise CategoriaNoEncontrada("Categoría no encontrada")
+    if obtener_por_codigo(data.codigo, excluir_id=id, session=session):
+        raise CategoriaYaExiste()
+    categoria = obtener_por_id(id, session=session)
     for key, value in data.model_dump().items():
         setattr(categoria, key, value)
     session.add(categoria)
@@ -59,7 +72,9 @@ def desactivar(id: int, session: Session) -> Optional[CategoriaRead]:
     categoria = session.exec(select(Categoria)
     .where(col(Categoria.id) == id).where(col(Categoria.activo) == True)).first()
     if not categoria:
-        raise CategoriaNoEncontrada("Categoría no encontrada")
+        raise CategoriaNoEncontrada(
+            detail="Categoría no encontrada"
+        )
     categoria.activo = False
     session.add(categoria)
     session.commit()
