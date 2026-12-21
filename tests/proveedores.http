@@ -104,7 +104,7 @@ PUT {{baseUrl}}/proveedores/1
 Content-Type: application/json
 
 {
-  "codigo": "PRV-01",
+  "codigo": "PRV-11",
   "razon_social": "Distribuidora Norte Actualizada SA",
   "cuit": "30712345678",
   "email": "nuevo@norte.com",
@@ -143,10 +143,10 @@ Content-Type: application/json
 }
 
 ### 21. Desactivar Proveedor (HU-05, borrado lógico, 200)
-PUT {{baseUrl}}/proveedores/2/desactivar
+DELETE  {{baseUrl}}/proveedores/2
 
 ### 22. Desactivar Proveedor ya desactivado (HU-05, 409 - RN-05)
-PUT {{baseUrl}}/proveedores/2/desactivar
+DELETE  {{baseUrl}}/proveedores/2
 
 ### 23. Desactivar Proveedor inexistente (HU-05, 404 - RN-04)
-PUT {{baseUrl}}/proveedores/99/desactivar
+DELETE  {{baseUrl}}/proveedores/99
