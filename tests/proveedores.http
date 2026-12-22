@@ -127,7 +127,7 @@ PUT {{baseUrl}}/proveedores/1
 Content-Type: application/json
 
 {
-  "codigo": "PRV-02",
+  "codigo": "PRV-22",
   "razon_social": "Distribuidora Norte SA",
   "cuit": "30712345678"
 }

@@ -6,6 +6,10 @@ from ..schema.proveedor import ProveedorRead, ProveedorUpdate, ProveedorCreate
 from typing import Optional
 from sqlmodel import Session
 
+def YaExisteProveedorException(codigo: str):
+    return Exception(f"Ya existe proveedor con ese codigo {codigo}")
+def NoExisteProveedorException(id: int):
+    return Exception(f"No existe proveedor con ese id {id}")
 
 def existe_codigo(codigo: str, excluir_id: Optional[int] = None, session: Session = None) -> bool:
     query = select(Proveedor).where(Proveedor.codigo == codigo)
@@ -15,11 +19,13 @@ def existe_codigo(codigo: str, excluir_id: Optional[int] = None, session: Sessio
     return proveedor_existente is not None
 
 def crear(data: ProveedorCreate, session: Session) -> ProveedorRead:
-    proveedor = Proveedor(**data.model_dump())
-    session.add(proveedor)
+    if existe_codigo(data.codigo, session=session):
+        raise YaExisteProveedorException(data.codigo)
+    db_proveedor : Proveedor = Proveedor(**data.model_dump())
+    session.add(db_proveedor)
     session.commit()
-    session.refresh(proveedor)
-    return ProveedorRead(**proveedor.model_dump())
+    session.refresh(db_proveedor)
+    return ProveedorRead(**db_proveedor.model_dump())
 
 def obtener_todos(skip: int, limit: int, activo: bool | None, session: Session) -> list[ProveedorRead]:
    query = select(Proveedor)
@@ -30,12 +36,16 @@ def obtener_todos(skip: int, limit: int, activo: bool | None, session: Session) 
 
 def obtener_por_id(id: int, session: Session) -> ProveedorRead | None:
     proveedor = session.get(Proveedor, id)
-    if proveedor is not None and proveedor.activo:
-        return ProveedorRead(**proveedor.model_dump())
+    if proveedor is None or not proveedor.activo:
+        raise NoExisteProveedorException(id)
+    return ProveedorRead(**proveedor.model_dump())
 
 def actualizar_total(id: int, data: ProveedorRead, session: Session) -> Optional[ProveedorRead]:
     proveedor = session.get(Proveedor, id)
-
+    if proveedor is None or not proveedor.activo:
+        raise NoExisteProveedorException(id)
+    if existe_codigo(data.codigo, excluir_id=id, session=session):
+        raise YaExisteProveedorException(data.codigo)
     for key, value in data.model_dump().items():
         setattr(proveedor, key, value)
     session.commit()
@@ -44,9 +54,10 @@ def actualizar_total(id: int, data: ProveedorRead, session: Session) -> Optional
 
 def desactivar(id: int, session: Session) -> Optional[ProveedorRead]:
     proveedor = session.get(Proveedor, id)
-    if proveedor is not None:
-        proveedor.activo = False
-        session.commit()
-        session.refresh(proveedor)
-        return ProveedorRead(**proveedor.model_dump())
+    if proveedor is None or not proveedor.activo:
+        raise NoExisteProveedorException(id)
+    proveedor.activo = False
+    session.commit()
+    session.refresh(proveedor)
+    return ProveedorRead(**proveedor.model_dump())
   

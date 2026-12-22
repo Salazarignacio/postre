@@ -14,13 +14,13 @@ router = APIRouter(prefix="/proveedores", tags=["Proveedores"])
     "/", response_model=ProveedorRead, status_code=status.HTTP_201_CREATED
 )
 def alta_proveedor(proveedor: ProveedorCreate, session: Session = Depends(get_session)):
-    if service.existe_codigo(proveedor.codigo, session=session):
+    try:
+        return service.crear(proveedor, session=session)
+    except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=f"Ya existe un proveedor con el código {proveedor.codigo}",
+            detail=str(e)
         )
-    service_proveedor = service.crear(proveedor, session)
-    return service_proveedor
 
 
 @router.get(
@@ -34,38 +34,29 @@ def listar_proveedores(skip: int = Query(0, ge=0), limit: int = Query(10, ge=1, 
     "/{id}", response_model=ProveedorRead, status_code=status.HTTP_200_OK
 )
 def obtener_proveedor(id: int = Path(..., gt=0), session: Session = Depends(get_session)):
-    proveedor = service.obtener_por_id(id, session)
-    if proveedor is None:
+    try:
+        return service.obtener_por_id(id, session=session)
+    except Exception as e:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Proveedor no encontrado"
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(e)
         )
-    return proveedor
 
 @router.put(
     "/{id}", response_model=ProveedorRead, status_code=status.HTTP_200_OK
 )
 def actualizar_proveedor(proveedor: ProveedorCreate, id: int = Path(..., gt=0), session: Session = Depends(get_session)):
-    if service.obtener_por_id(id, session) is None:
+    try:
+        return service.actualizar_total(id, proveedor, session)
+    except Exception as e:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Proveedor no encontrado"
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(e)
         )
-    if service.existe_codigo(proveedor.codigo, excluir_id=id, session=session):
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"Ya existe un proveedor con el código {proveedor.codigo}",
-        )
-    return service.actualizar_total(id, proveedor, session)
 
 @router.delete("/{id}", response_model=ProveedorRead, status_code=status.HTTP_200_OK)
 def borrado_logico(id: int = Path(..., gt=0), session: Session = Depends(get_session)):
-    proveedor = service.obtener_por_id(id, session)
-    if proveedor is None:
+    try:
+        return service.desactivar(id, session)
+    except Exception as e:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Proveedor no encontrado"
+            status_code=status.HTTP_409_CONFLICT, detail=str(e)
         )
-    if not proveedor.activo:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="El proveedor ya está desactivado",
-        )
-    return service.desactivar(id, session)
