@@ -15,11 +15,6 @@ router = APIRouter(prefix="/categorias", tags=["Categorías"])
 def alta_categoria(categoria: schema.CategoriaCreate, session: Session = Depends(get_session)):
     try:
         return service.crear(categoria, session=session)
-    except CategoriaNoEncontrada as e:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e)
-        )
     except CategoriaYaExiste as e:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -55,6 +50,11 @@ def actualizar_categoria(categoria: schema.CategoriaCreate, id: int = Path(..., 
            raise HTTPException(
                status_code=status.HTTP_404_NOT_FOUND,
                detail=str(e)
+            )
+       except CategoriaYaExiste as e:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=str(e)
             )
         
         
