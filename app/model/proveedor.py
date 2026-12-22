@@ -8,6 +8,6 @@ class Proveedor(SQLModel, table=True):
     codigo: str
     razon_social: str
     cuit: str
-    email: str
+    email: str | None = ""
     telefono: str
     activo: bool = True

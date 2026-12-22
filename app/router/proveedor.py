@@ -16,7 +16,7 @@ router = APIRouter(prefix="/proveedores", tags=["Proveedores"])
 def alta_proveedor(proveedor: ProveedorCreate, session: Session = Depends(get_session)):
     try:
         return service.crear(proveedor, session=session)
-    except Exception as e:
+    except service.YaExisteProveedorException as e:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(e)
@@ -36,7 +36,7 @@ def listar_proveedores(skip: int = Query(0, ge=0), limit: int = Query(10, ge=1, 
 def obtener_proveedor(id: int = Path(..., gt=0), session: Session = Depends(get_session)):
     try:
         return service.obtener_por_id(id, session=session)
-    except Exception as e:
+    except service.NoExisteProveedorException as e:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=str(e)
         )
@@ -47,16 +47,24 @@ def obtener_proveedor(id: int = Path(..., gt=0), session: Session = Depends(get_
 def actualizar_proveedor(proveedor: ProveedorCreate, id: int = Path(..., gt=0), session: Session = Depends(get_session)):
     try:
         return service.actualizar_total(id, proveedor, session)
-    except Exception as e:
+    except service.NoExisteProveedorException as e:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=str(e)
+        )
+    except service.YaExisteProveedorException as e:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(e)
         )
 
 @router.delete("/{id}", response_model=ProveedorRead, status_code=status.HTTP_200_OK)
 def borrado_logico(id: int = Path(..., gt=0), session: Session = Depends(get_session)):
     try:
         return service.desactivar(id, session)
-    except Exception as e:
+    except service.NoExisteProveedorException as e:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(e)
+        )
+    except service.YaExisteProveedorException as e:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail=str(e)
         )

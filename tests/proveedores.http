@@ -1,11 +1,5 @@
 @baseUrl = http://127.0.0.1:8000
 
-### ==========================================
-### MÓDULO: PROVEEDORES
-### Ejecutar en orden: los ids (1 y 2) dependen de la creación previa
-### y el servidor reinicia la memoria al arrancar.
-### ==========================================
-
 ### 1. Crear Proveedor (HU-01, 201 Created)
 POST {{baseUrl}}/proveedores/
 Content-Type: application/json

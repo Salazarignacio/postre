@@ -1,14 +1,14 @@
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Annotated, Optional
 
 
 class ProductoBase(BaseModel):
-    nombre: str = Field(..., examples=["Silla de Oficina"])
-    categoria: str = Field(..., pattern=r"^[A-Z]{3}-\d{2}$", examples=["MUE-01"])
-    precio: float = Field(gt=0, examples=[150.50])
-    stock: int = Field(ge=0, examples=[20])
-    stock_minimo: int = Field(ge=0, examples=[5])
-    activo: bool = True
+    nombre: Annotated[str, Field(..., examples=["Silla de Oficina"])]
+    categoria: Annotated[str, Field(..., pattern=r"^[A-Z]{3}-\d{2}$", examples=["MUE-01"])]
+    precio: Annotated[float, Field(gt=0, examples=[150.50])]
+    stock: Annotated[int, Field(ge=0, examples=[20])]
+    stock_minimo: Annotated[int, Field(ge=0, examples=[5])]
+    activo: Annotated[bool, Field(default=True)]
 
 
 class ProductoCreate(ProductoBase):
@@ -17,12 +17,12 @@ class ProductoCreate(ProductoBase):
 
 class ProductoUpdate(BaseModel):
     # Opcional: Se usa si en el futuro se implementa PATCH (actualización parcial)
-    nombre: Optional[str] = None
-    categoria: Optional[str] = Field(None, pattern=r"^[A-Z]{3}-\d{2}$", examples=["MUE-01"])
-    precio: Optional[float] = Field(None, gt=0, examples=[150.50])
-    stock: Optional[int] = Field(None, ge=0, examples=[20])
-    stock_minimo: Optional[int] = Field(None, ge=0, examples=[5])
-    activo: Optional[bool] = None
+    nombre: Annotated[Optional[str], Field(None, examples=["Silla de Oficina"])] = None
+    categoria: Annotated[Optional[str], Field(None, pattern=r"^[A-Z]{3}-\d{2}$", examples=["MUE-01"])] = None
+    precio: Annotated[Optional[float], Field(None, gt=0, examples=[150.50])] = None
+    stock: Annotated[Optional[int], Field(None, ge=0, examples=[20])] = None
+    stock_minimo: Annotated[Optional[int], Field(None, ge=0, examples=[5])] = None
+    activo: Annotated[Optional[bool], Field(None)] = None
 
 
 class ProductoRead(ProductoBase):
